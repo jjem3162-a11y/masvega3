@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VGscore_silat.jepara</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#050a18;color:#f1f5f9}
+button{border:0;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer;color:#fff}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:4px 0;font-size:15px}
+.wrap{max-width:1100px;margin:auto;padding:10px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.blue{background:#2563eb}.red{background:#e11d48}.green{background:#059669}
+.amber{background:#f59e0b;color:#000}.dark{background:#1e293b}.indigo{background:#4f46e5}
+.hidden{display:none}.center{text-align:center}
+.menu{display:flex;flex-wrap:wrap;gap:5px;position:sticky;top:0;background:#0b132b;padding:8px;z-index:9}
+.menu button{padding:8px 10px;font-size:12px;background:#1e293b}
+.menu button.on{background:#2563eb}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:bold;background:#064e3b;color:#6ee7b7}
+.logo{width:76px;height:76px;margin:auto;background:#070d1f;border:2px solid #d97706;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fbbf24}
+.tvgrid{display:grid;grid-template-columns:46px 1fr 48px 1fr 46px;gap:5px;align-items:stretch}
+@media(min-width:700px){.tvgrid{grid-template-columns:92px 1fr 82px 1fr 92px;gap:10px}}
+.pen{border:1px solid #334155;border-radius:10px;overflow:hidden;text-align:center;background:#0f172a;font-size:11px}
+.pen div{padding:6px 2px;border-bottom:1px solid #334155}
+.score{border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24vw;font-weight:900;line-height:1;min-height:200px;overflow:hidden}
+@media(min-width:700px){.score{font-size:170px;min-height:320px}}
+.sblue{background:linear-gradient(135deg,#2563eb,#1e40af);border:2px solid #60a5fa}
+.sred{background:#2a0a12;color:#fb7185;border:2px solid #9f1239}
+.round{border:1px solid #334155;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:6px 2px;background:#0f172a}
+.round b{width:36px;height:36px;border:2px solid #334155;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#94a3b8}
+.round b.on{background:#fbbf24;color:#000;border-color:#f59e0b}
+.headb{background:#1d4ed8;border-radius:0 12px 12px 0;padding:8px 12px;overflow:hidden}
+.headr{background:#be123c;border-radius:12px 0 0 12px;padding:8px 12px;text-align:right;overflow:hidden}
+.hex{background:#f59e0b;color:#000;text-align:center;padding:6px 16px;font-weight:900;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0% 50%)}
+.timer{font-size:54px;font-weight:900;text-align:center}
+.log{font-size:12px;max-height:300px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px solid #1e293b}
+</style></head><body>
+<div class="wrap">
+<div class="center"><b>VGscore_silat.jepara</b> <span class="badge" id="sync">SYNC</span></div>
+
+<div id="login" class="card center" style="max-width:460px;margin:24px auto">
+<div class="logo">VG</div>
+<p><span class="badge">SELAMAT DATANG</span></p>
+<h2>VGScore_silat.jepara</h2>
+<p style="color:#94a3b8;font-size:13px">KEJUARAAN PENCAK SILAT — Sistem Digital Scoring Pencak Silat</p>
+<input id="user" placeholder="Username Admin">
+<input id="pass" type="password" placeholder="Password">
+<button class="blue" style="width:100%" onclick="login()">Masuk ke Sistem</button>
+<p style="font-size:12px;color:#94a3b8">Login admin diperlukan untuk Sekretaris &amp; Bagan</p>
+<hr style="border-color:#1e293b">
+<p style="text-align:left;font-size:12px"><b>AKSES AKUN CEPAT PERAN</b></p>
+<div class="grid">
+<button class="dark" onclick="masuk('tv')">📺 Layar TV Tanding</button>
+<button class="dark" onclick="masuk('tvtgr')">🎭 TV TGR</button>
+<button class="dark" onclick="masuk('juri')">🥋 Juri Tanding</button>
+<button class="dark" onclick="masuk('tgr')">🎨 Juri TGR</button>
+<button class="dark" onclick="masuk('dewan')">⚖ Dewan / KP</button>
+<button class="dark" onclick="masuk('timer')">⏱ Timer Tanding</button>
+<button class="dark" onclick="masuk('timertgr')">⏳ Timer TGR</button>
+<button class="dark" onclick="masuk('monitor')">📡 Monitor</button>
+</div></div>
+
+<div id="app" class="hidden">
+<div class="menu" id="menu">
+<button data-v="sekre" onclick="show('sekre')">Sekretaris &amp; Bagan</button>
+<button data-v="tv" onclick="show('tv')">Layar TV</button>
+<button data-v="juri" onclick="show('juri')">Juri Tanding</button>
+<button data-v="dewan" onclick="show('dewan')">Dewan / KP</button>
+<button data-v="timer" onclick="show('timer')">Timer</button>
+<button data-v="tgr" onclick="show('tgr')">Juri TGR</button>
+<button data-v="timertgr" onclick="show('timertgr')">Timer TGR</button>
+<button data-v="tvtgr" onclick="show('tvtgr')">TV TGR</button>
+<button data-v="monitor" onclick="show('monitor')">Monitor</button>
+<button onclick="location.reload()">🚪 Keluar</button>
+</div>
+
+<div id="sekre" class="card view">
+<h3>1. Pengaturan Acara &amp; Akun Admin</h3>
+<input id="ev" value="KEJUARAAN PENCAK SILAT">
+<div class="grid">
+<input id="bn" placeholder="Nama Sudut Biru"><input id="bc" placeholder="Kontingen Biru">
+<input id="rn" placeholder="Nama Sudut Merah"><input id="rc" placeholder="Kontingen Merah">
+<input id="kelas" placeholder="Kelas"><input id="partai" type="number" value="1">
+</div>
+<button class="blue" style="width:100%" onclick="simpan()">Simpan &amp; Aktifkan Partai</button>
+<h3>2. Bagan Turnamen &amp; Jadwal Otomatis</h3>
+<textarea id="roster" rows="8" placeholder="Atlet per baris: Nama - Kontingen (8 atlet)"></textarea>
+<button class="green" style="width:100%" onclick="bagan()">⚡ Buat Bagan &amp; Jadwal Otomatis</button>
+<div id="bracket" style="font-size:13px;margin-top:10px"></div>
+<h3>3. Pengaturan Seni TGR (Nilai Dasar 9.90)</h3>
+<div class="grid">
+<select id="tgrcat"><option>Tunggal</option><option>Ganda</option><option>Regu</option></select>
+<input id="tgrname" placeholder="Nama Atlet / Tim">
+<input id="tgrcont" placeholder="Kontingen">
+<button class="green" onclick="tgrAktif()">+ Aktifkan Atlet TGR</button>
+</div>
+<h3>4. Rekapitulasi Juara</h3>
+<div id="champ">Belum ada juara</div>
+</div>
+
+<div id="tv" class="view">
+<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0">
+<div class="headb"><b id="tvb">-</b><br><small id="tvbc">-</small></div>
+<div class="logo" style="width:52px;height:52px;font-size:20px">VG</div>
+<div class="headr"><b id="tvr">-</b><br><small id="tvrc">-</small></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div class="card" style="margin:0"><b id="tvkelas">-</b><br><small id="tvstatus">IDLE</small></div>
+<div class="hex">PARTAI<br><span id="tvpartai" style="font-size:24px">1</span></div>
+<div class="card timer" style="margin:0;font-size:34px" id="tvt">02:00</div>
+</div>
+<div class="tvgrid" style="margin-top:8px">
+<div class="pen" id="penb"></div>
+<div class="score sblue" id="sb">0</div>
+<div class="round"><small>ROUND</small><b id="r1">I</b><b id="r2">II</b><b id="r3">III</b><b id="diff">0</b></div>
+<div class="score sred" id="sr">0</div>
+<div class="pen" id="penr"></div>
+</div>
+<div class="grid" style="margin-top:8px">
+<div class="card center" style="margin:0" id="sigb">J1: - J2: - J3: -</div>
+<div class="card center" style="margin:0" id="sigr">J1: - J2: - J3: -</div>
+</div>
+<div id="winner" class="center" style="margin-top:8px;padding:12px;border-radius:12px;font-weight:900"></div>
+</div>
+
+<div id="juri" class="card view">
+<h3>Panel Juri Tanding (Konsensus 2 dari 3 Juri)</h3>
+<select id="jid"><option value="1">Juri 1</option><option value="2">Juri 2</option><option value="3">Juri 3</option></select>
+<div class="grid">
+<button class="blue" style="padding:26px" onclick="vote('b',1)">👊 +1<br>PUKULAN BIRU</button>
+<button class="red" style="padding:26px" onclick="vote('r',1)">👊 +1<br>PUKULAN MERAH</button>
+<button class="blue" style="padding:26px;background:#1e40af" onclick="vote('b',2)">🦵 +2<br>TENDANGAN BIRU</button>
+<button class="red" style="padding:26px;background:#881337" onclick="vote('r',2)">🦵 +2<br>TENDANGAN MERAH</button>
+</div>
+<p class="center">Skor: Biru <b id="jb">0</b> — Merah <b id="jr">0</b></p>
+<p id="jmsg" class="center">Sah jika 2 juri menekan sama</p>
+</div>
+
+<div id="dewan" class="card view">
+<h3>Dewan / KP — Partai <span id="dpartai">1</span></h3>
+<div class="grid">
+<button class="green" onclick="toggleTimer()" id="dbtn">▶ Mulai Pertandingan</button>
+<button class="indigo" onclick="selesai()">🏁 Selesai Pertandingan</button>
+<button class="green" onclick="penalti('b','drop')">Biru Jatuhan +3</button>
+<button class="green" onclick="penalti('r','drop')">Merah Jatuhan +3</button>
+<button class="dark" onclick="penalti('b','binaan')">Biru Binaan</button>
+<button class="dark" onclick="penalti('r','binaan')">Merah Binaan</button>
+<button class="amber" onclick="penalti('b','teguran')">Biru Teguran -1</button>
+<button class="amber" onclick="penalti('r','teguran')">Merah Teguran -1</button>
+<button class="red" onclick="penalti('b','peringatan')">Biru Peringatan -5</button>
+<button class="red" onclick="penalti('r','peringatan')">Merah Peringatan -5</button>
+<button class="blue" onclick="keputusan('DISKUALIFIKASI (DQ)','MERAH')">DQ Biru</button>
+<button class="red" onclick="keputusan('DISKUALIFIKASI (DQ)','BIRU')">DQ Merah</button>
+<button class="blue" onclick="keputusan('MENANG WMP','BIRU')">Biru WMP</button>
+<button class="red" onclick="keputusan('MENANG WMP','MERAH')">Merah WMP</button>
+</div>
+<h3>Kontrol Dewan — Seni TGR</h3>
+<div class="grid">
+<button class="red" onclick="S.tgrPen+=0.5;ubah()">Lewat Waktu -0.50</button>
+<button class="amber" onclick="S.tgrPen+=0.1;ubah()">Ringan -0.10</button>
+<button class="dark" onclick="S.tgrPen=0;ubah()">Reset Penalti</button>
+<button class="indigo" onclick="tgrSelesai()">🏁 Selesai TGR</button>
+</div></div>
+
+<div id="timer" class="card view center">
+<h3>Timer Pertandingan Tanding — Babak <span id="tround">1</span></h3>
+<div class="timer" id="tt">02:00</div>
+<div class="grid">
+<button class="blue" onclick="toggleTimer()" id="tbtn">▶ Mulai</button>
+<button class="dark" onclick="S.sec=120;S.run=false;ubah()">Reset 02:00</button>
+<button class="dark" onclick="babak(1)">Babak 1</button>
+<button class="dark" onclick="babak(2)">Babak 2</button>
+<button class="dark" onclick="babak(3)">Babak 3</button>
+<button class="indigo" onclick="selesai()">🏁 Selesai</button>
+</div></div>
+
+<div id="tgr" class="card view">
+<h3>Panel Input Juri TGR (Awal 9.90)</h3>
+<div class="timer" id="tgrscore">9.90</div>
+<div class="grid">
+<button class="red" style="padding:22px" onclick="S.wrong++;ubah()">WRONG MOVE (-0.01)</button>
+<button class="dark" style="padding:22px" onclick="if(S.wrong>0)S.wrong--;ubah()">Batal Salah (+0.01)</button>
+<button class="amber" style="padding:22px" onclick="S.wrong=0;S.stamina=0;ubah()">Reset 9.90</button>
+<button class="green" style="padding:22px" onclick="S.stamina=Math.min(0.10,+(S.stamina+0.01).toFixed(2));ubah()">Kemantapan +0.01</button>
+</div>
+<p class="center">Kesalahan: <span id="wrongc">0</span>x • Kemantapan: +<span id="stam">0.00</span></p>
+</div>
+
+<div id="timertgr" class="card view center">
+<h3>Timer Khusus Penampilan Seni TGR</h3>
+<div class="timer" id="tgrt">03:00</div>
+<div class="grid">
+<button class="green" onclick="S.tgrRun=!S.tgrRun;ubah()" id="tgrbtn">▶ Mulai</button>
+<button class="dark" onclick="S.tgrSec=180;S.tgrRun=false;ubah()">Reset 03:00</button>
+<button class="indigo" onclick="tgrSelesai()">🏁 Selesai TGR</button>
+</div></div>
+
+<div id="tvtgr" class="card view center">
+<p class="badge">VGscore_silat.jepara</p>
+<h2 id="tvtgrname">-</h2>
+<p id="tvtgrcont" style="color:#94a3b8">-</p>
+<div class="grid">
+<div class="card"><small>WAKTU TAMPIL</small><div class="timer" id="tvtgrt">03:00</div></div>
+<div class="card" style="background:#2563eb"><small>NILAI AKHIR</small><div class="timer" id="tvtgrscore">9.90</div></div>
+</div></div>
+
+<div id="monitor" class="card view">
+<h3>Monitor &amp; Audit Trail</h3>
+<div id="moninfo"></div>
+<div class="log" id="log"></div>
+</div>
+</div></div>
+
+<script>
+var FB='https://scoring-pencak-silat-485a2-default-rtdb.asia-southeast1.firebasedatabase.app/vg_silat/gelanggang-b.json';
+var DEV='dev-'+Math.random().toString(36).slice(2,9);
+function atlet(){return{name:'-',cont:'-',score:0,drop:0,binaan:0,teguran:0,peringatan:0}}
+function awal(){return{v:3,b:atlet(),r:atlet(),sec:120,run:false,round:1,partai:1,kelas:'-',
+ev:'KEJUARAAN PENCAK SILAT',winner:'',pending:null,
+sigB:{1:'-',2:'-',3:'-'},sigR:{1:'-',2:'-',3:'-'},
+wrong:0,stamina:0,tgrPen:0,tgrSec:180,tgrRun:false,tgrname:'-',tgrcont:'-',tgrcat:'Tunggal',
+bracket:'',champ:'Belum ada juara',log:[],updatedAt:0}}
+var S=awal(),pushTimer=null,pulling=false;
+function $(i){return document.getElementById(i)}
+function fmt(s){s=Math.max(0,s|0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tgrNilai(){return Math.max(0,9.90-S.wrong*0.01+S.stamina-S.tgrPen).toFixed(2)}
+function penHTML(a){
+ return '<div><b>'+a.binaan+'</b></div><div>Binaan<br>'+(a.binaan>=1?'●':'○')+' '+(a.binaan>=2?'●':'○')+'</div>'+
+ '<div>Teguran<br>'+(a.teguran>=1?'●':'○')+' '+(a.teguran>=2?'●':'○')+'</div>'+
+ '<div>Peringatan<br>'+(a.peringatan>=1?'I':'○')+' '+(a.peringatan>=2?'II':'○')+' '+(a.peringatan>=3?'III':'○')+'</div>'+
+ '<div>DROPING<br><b style="font-size:22px">'+a.drop+'</b></div>';
+}
+function jam(){
+ $('tvt').textContent=fmt(S.sec);$('tt').textContent=fmt(S.sec);
+ $('tgrt').textContent=fmt(S.tgrSec);$('tvtgrt').textContent=fmt(S.tgrSec);
+}
+function render(){
+ $('sb').textContent=S.b.score;$('sr').textContent=S.r.score;
+ $('jb').textContent=S.b.score;$('jr').textContent=S.r.score;
+ $('tvb').textContent=S.b.name;$('tvbc').textContent=S.b.cont;
+ $('tvr').textContent=S.r.name;$('tvrc').textContent=S.r.cont;
+ $('tvkelas').textContent=S.kelas;$('tvpartai').textContent=S.partai;
+ $('dpartai').textContent=S.partai;
+ $('tvstatus').textContent='Babak '+S.round+' • '+(S.run?'LIVE':'JEDA');
+ jam();$('tround').textContent=S.round;
+ $('penb').innerHTML=penHTML(S.b);$('penr').innerHTML=penHTML(S.r);
+ $('diff').textContent=Math.abs(S.b.score-S.r.score);
+ for(var i=1;i<=3;i++)$('r'+i).className=(S.round===i?'on':'');
+ $('sigb').textContent='J1: '+S.sigB[1]+'  J2: '+S.sigB[2]+'  J3: '+S.sigB[3];
+ $('sigr').textContent='J1: '+S.sigR[1]+'  J2: '+S.sigR[2]+'  J3: '+S.sigR[3];
+ var w=$('winner');w.textContent=S.winner;
+ w.style.background=S.winner?(S.winner.indexOf('BIRU')>-1?'#1d4ed8':'#be123c'):'transparent';
+ $('tbtn').textContent=S.run?'⏸ Jeda':'▶ Mulai';
+ $('dbtn').textContent=S.run?'⏸ Pause Pertandingan':'▶ Mulai Pertandingan';
+ $('tgrscore').textContent=tgrNilai();$('tvtgrscore').textContent=tgrNilai();
+ $('wrongc').textContent=S.wrong;$('stam').textContent=(+S.stamina).toFixed(2);
+ $('tgrbtn').textContent=S.tgrRun?'⏸ Jeda':'▶ Mulai';
+ $('tvtgrname').textContent=S.tgrname;$('tvtgrcont').textContent=S.tgrcat+' • '+S.tgrcont;
+ $('bracket').innerHTML=S.bracket;$('champ').innerHTML=S.champ;
+ $('moninfo').innerHTML='<p>Partai '+S.partai+' • '+S.b.name+' ('+S.b.score+') vs '+S.r.name+' ('+S.r.score+') • '+fmt(S.sec)+'</p>';
+ $('log').innerHTML=S.log.map(function(x){return '<div>'+x+'</div>'}).join('');
+ if(S.pending)$('jmsg').textContent='Juri '+S.pending.j+' menekan +'+S.pending.p+' '+(S.pending.side==='b'?'BIRU':'MERAH')+', menunggu juri ke-2...';
+}
+function catat(t){S.log.unshift(new Date().toLocaleTimeString('id-ID')+' — '+t);S.log=S.log.slice(0,60)}
+function kirim(){
+ S.updatedAt=Date.now();
+ fetch(FB,{method:'PUT',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({deviceId:DEV,updatedAt:S.updatedAt,payload:S})})
+ .then(function(r){$('sync').textContent=r.ok?'SYNC ✓ terhubung':'Firebase menolak '+r.status})
+ .catch(function(){$('sync').textContent='SYNC lokal'});
+}
+function push(cepat){clearTimeout(pushTimer);if(cepat)kirim();else pushTimer=setTimeout(kirim,300)}
+function pull(){
+ if(pulling||document.hidden)return;pulling=true;
+ fetch(FB).then(function(r){return r.json()}).then(function(d){
+  pulling=false;
+  if(d&&d.payload&&d.payload.v===3&&d.deviceId!==DEV&&d.updatedAt>S.updatedAt){
+   S=d.payload;render();$('sync').textContent='SYNC ✓ terhubung';
+  }
+ }).catch(function(){pulling=false});
+}
+setInterval(pull,1200);
+function ubah(cepat){render();push(cepat)}
+function show(id){
+ var v=document.querySelectorAll('.view');
+ for(var i=0;i<v.length;i++)v[i].classList.add('hidden');
+ $(id).classList.remove('hidden');
+ var m=document.querySelectorAll('#menu button');
+ for(var j=0;j<m.length;j++)m[j].className=(m[j].dataset.v===id?'on':'');
+ render();
+}
+function masuk(v){$('login').classList.add('hidden');$('app').classList.remove('hidden');show(v);pull()}
+function login(){
+ if($('user').value.trim()==='admin'&&$('pass').value.trim()==='12345')masuk('sekre');
+ else alert('Username atau Password salah!');
+}
+function simpan(){
+ S.ev=$('ev').value||S.ev;S.kelas=$('kelas').value||'-';S.partai=$('partai').value||1;
+ S.b=atlet();S.r=atlet();
+ S.b.name=$('bn').value||'-';S.b.cont=$('bc').value||'-';
+ S.r.name=$('rn').value||'-';S.r.cont=$('rc').value||'-';
+ S.sec=120;S.run=false;S.round=1;S.winner='';S.pending=null;
+ S.sigB={1:'-',2:'-',3:'-'};S.sigR={1:'-',2:'-',3:'-'};
+ catat('Mengaktifkan Partai '+S.partai+': '+S.b.name+' vs '+S.r.name);
+ ubah(true);alert('Partai diaktifkan ke semua layar');
+}
+function bagan(){
+ var lines=$('roster').value.split('\n').filter(function(x){return x.trim()});
+ while(lines.length<8)lines.push('Peserta '+(lines.length+1)+' - -');
+ function m(a,b){return '<div class="card" style="margin:6px 0"><span style="color:#60a5fa">'+a+'</span> vs <span style="color:#fb7185">'+b+'</span></div>'}
+ S.bracket='<b>PENYISIHAN</b>'+m(lines[0],lines[1])+m(lines[2],lines[3])+m(lines[4],lines[5])+m(lines[6],lines[7])+
+ '<b>SEMIFINAL</b>'+m('Pemenang P1','Pemenang P2')+m('Pemenang P3','Pemenang P4')+
+ '<b>FINAL</b>'+m('Pemenang SF1','Pemenang SF2');
+ catat('Bagan & jadwal otomatis dibuat');ubah(true);
+}
+function tgrAktif(){
+ S.tgrcat=$('tgrcat').value;S.tgrname=$('tgrname').value||'-';S.tgrcont=$('tgrcont').value||'-';
+ S.wrong=0;S.stamina=0;S.tgrPen=0;S.tgrSec=180;S.tgrRun=false;
+ catat('Atlet TGR aktif: '+S.tgrname);ubah(true);alert('Atlet TGR diaktifkan');
+}
+function vote(side,p){
+ var j=$('jid').value,now=Date.now(),q=S.pending;
+ if(side==='b')S.sigB[j]='+'+p;else S.sigR[j]='+'+p;
+ if(q&&q.side===side&&q.p===p&&q.j!==j&&now-q.t<6000){
+  S[side].score+=p;S.pending=null;
+  $('jmsg').textContent='SAH +'+p+' untuk '+(side==='b'?'BIRU':'MERAH');
+  catat('Konsensus juri SAH +'+p+' '+(side==='b'?'BIRU':'MERAH'));
+ }else{S.pending={side:side,p:p,j:j,t:now}}
+ ubah(true);
+}
+function penalti(side,jenis){
+ var a=S[side];
+ if(jenis==='drop'){a.drop++;a.score+=3}
+ if(jenis==='binaan')a.binaan++;
+ if(jenis==='teguran'){a.teguran++;a.score-=1}
+ if(jenis==='peringatan'){a.peringatan++;a.score-=5}
+ catat('Dewan: '+jenis+' '+(side==='b'?'BIRU':'MERAH'));ubah(true);
+}
+function keputusan(jenis,pemenang){
+ S.run=false;S.winner='🏆 '+jenis+' — PEMENANG SUDUT '+pemenang;
+ catat(S.winner);ubah(true);show('tv');
+}
+function selesai(){
+ var w=S.b.score>S.r.score?'BIRU':(S.r.score>S.b.score?'MERAH':'SERI');
+ keputusan('SELESAI PERTANDINGAN',w);
+}
+function toggleTimer(){S.run=!S.run;catat(S.run?'Pertandingan DIMULAI':'Pertandingan DIJEDA');ubah(true)}
+function babak(n){S.round=n;S.sec=120;S.run=false;ubah(true)}
+function tgrSelesai(){
+ S.tgrRun=false;
+ S.champ='TGR '+S.tgrcat+': <b>'+S.tgrcont+'</b> — '+S.tgrname+' ('+tgrNilai()+')';
+ catat('TGR selesai: '+S.tgrname+' nilai '+tgrNilai());ubah(true);show('tvtgr');
+}
+setInterval(function(){
+ var berubah=false;
+ if(S.run&&S.sec>0){S.sec--;berubah=true;if(S.sec===0){S.run=false;render()}}
+ if(S.tgrRun&&S.tgrSec>0){S.tgrSec--;berubah=true;if(S.tgrSec===0){S.tgrRun=false;render()}}
+ if(berubah){jam();if(S.sec%3===0)push(true)}
+},1000);
+render();pull();
+</script>
+</body></html>
